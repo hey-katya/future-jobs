@@ -7,6 +7,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:0}
 body{margin:0;background:var(--soot);color:var(--chalk);font:400 15px/1.6 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p,ol{margin:0;padding:0}
+p,h2,h3,small,.links button,.ball{overflow-wrap:anywhere} /* a very long word breaks instead of widening the page */
 h2{font:400 clamp(44px,6vw,84px)/.94 var(--display);word-spacing:.05em;text-wrap:balance}
 h3{font:400 clamp(32px,3.4vw,46px)/1 var(--display);word-spacing:.05em;text-wrap:balance}
 h4{font-size:13px;font-weight:400;margin-top:24px;color:var(--soft)}
@@ -36,6 +37,7 @@ a{color:inherit}
 .pin::after{content:"";position:absolute;left:calc(var(--at,0px) - 3px);top:calc(100% + var(--pole) - 3px);width:7px;height:7px;border-radius:50%;background:currentColor}
 .pin.below::before{top:auto;bottom:100%}
 .pin.below::after{top:auto;bottom:calc(100% + var(--pole) - 3px)}
+.pin .tag>span{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis}
 .pin.mini{width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;background:none}
 .pin.mini::before{display:none}
 /* a bare dot names itself on hover or focus */
@@ -122,6 +124,7 @@ a{color:inherit}
 .core .stops button[aria-pressed=true]{color:var(--ink)}
 .rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:26px;align-items:end}
 .rack button{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.35;padding:12px 6px;height:100%}
+.rack button{overflow-x:clip}
 .rack button svg{display:block;height:150px;width:auto;max-width:100%;margin-bottom:10px;transition:transform 220ms var(--ease-out)}
 .rack button[aria-pressed=true] svg{transform:translateY(-12px)}
 .rack button>div{display:grid;justify-items:center}

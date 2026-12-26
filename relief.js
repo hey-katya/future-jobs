@@ -108,7 +108,7 @@ const Relief = (() => {
   void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;o=vec4(vec3(.671,.616,1.)*vA,vA);}`;
 
   return function create(canvas, onFrame) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+    let gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let W = 1, Hh = 1, dpr = 1, narrow = false, peaks = [], tasks = [];
     let level = 0, water = waterAt(0), morph = 1, morphStart = 0, yaw = -0.12, yawTo = -0.12, sel = -1, selK = 0, busy = false;
@@ -124,7 +124,10 @@ const Relief = (() => {
     }
 
     let NX, NZ, count, A, B, base, bufA, bufB, progs, vaoMesh, vaoDash, vaoSea, seaCount, idxCount;
-    if (gl) setup();
+    if (gl) try { setup(); } catch { gl = null; }
+    // Phones may take the graphics memory away in the background. Build the map again when it comes back.
+    canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => { if (gl) { setup(); set(tasks, false); } });
 
     function program(v, f) {
       const p = gl.createProgram();
