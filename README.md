@@ -12,7 +12,7 @@ python3 -m http.server 5201
 
 Then open http://localhost:5201.
 
-The six ready-made jobs work anywhere. Mapping your own job needs Claude, so it only works when the page runs as an artifact on claude.ai.
+The 26 ready-made jobs work anywhere, and the search knows their other names. Mapping any other job needs Claude, so it only works when the page runs as an artifact on claude.ai.
 
 ## Where the numbers come from
 
@@ -28,7 +28,7 @@ The six ready-made jobs work anywhere. Mapping your own job needs Claude, so it 
 | `outlook.js` | The chart of 158 roles |
 | `shift.js` | How time moves between tasks |
 | `skills.js` | The skill molecule |
-| `presets.js` | Ready-made jobs |
+| `presets.js`, `jobs.js` | Ready-made jobs |
 | `wef.js` | Figures from the report |
 
 Made by [Katya](https://heykatya.substack.com/?utm_source=future_jobs)

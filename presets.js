@@ -129,9 +129,9 @@ const FRESH = {
     ['Guarding the brand voice', 'Check and correct AI output', 'You approve samples, notice when the tone drifts and correct the instructions.'],
   ],
 };
-const PRESETS = RAW.map(([title, role, near, line, tasks, skills]) => ({
+const PRESETS = [...RAW, ...MORE].map(([title, role, near, line, tasks, skills, fresh]) => ({
   title, role, near, line,
-  fresh: FRESH[title].map(([name, wef, text]) => ({ name, wef, text })),
+  fresh: (fresh || FRESH[title]).map(([name, wef, text]) => ({ name, wef, text })),
   tasks: tasks.map(([name, share, auto, assist, ai, you]) => ({ name, share, auto, assist, ai, you })),
   skills: skills.map(([name, wef, why, step, links]) => ({ name, wef, why, step, tasks: links })),
 }));

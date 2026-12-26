@@ -35,7 +35,7 @@
     <div class="go"><button id="open" type="button" aria-expanded="false" aria-controls="panel">Change job</button><button id="run" type="submit">Map my job</button><button id="stop" type="button" hidden>Stop</button></div>
     <p id="status" role="status"></p>
     <div id="panel" inert>
-      <p id="hint">Type a job title, or describe what you do in a normal week. Or open a ready-made map:</p>
+      <p id="hint">Type a job title, or describe what you do in a normal week. Or pick a ready-made map:</p>
       <div id="presets" role="group" aria-label="Ready-made maps"></div>
     </div>
   </form>
@@ -46,10 +46,10 @@
   </div>
 
   <div class="tide">
-    <label for="level">AI level</label>
+    <label for="level">AI level <small>by 2032</small></label>
     <input id="level" type="range" min="0" max="100" value="0" step="1">
     <div class="stops" role="group" aria-label="AI level"></div>
-    <p>The higher the peak, the more the task depends on you.</p>
+    <p>How far AI could go in your job by 2032, not a timeline. The higher the peak, the more the task depends on you.</p>
   </div>
 </section>
 
@@ -133,6 +133,7 @@
 </section>
 </main>
 <script src="wef.js"></script>
+<script src="jobs.js"></script>
 <script src="presets.js"></script>
 <script src="relief.js"></script>
 <script src="outlook.js"></script>

@@ -322,13 +322,22 @@ function show(next, animate = true) {
   $('line').textContent = data.line; relief.set(data.tasks, animate); drawPins(data.tasks);
   readout(data.tasks); drawRack(); pickTask(task); drawOutlook(); drawShift(true); drawFresh(); layoutSkills(); drawPresets();
 }
+// Ready-made jobs answer to other names too: "tree surgeon" finds the arborist.
+const names = p => [p.title.toLowerCase(), ...(p === own ? [] : ALIASES[p.title] || [])], plain = v => v.trim().toLowerCase().replace(/\s+/g, ' ');
+const suits = (p, v) => { const q = plain(v); return !!q && names(p).some(n => n.startsWith(q) || n.includes(' ' + q)); };
+// The longest name found in the text as whole words wins, so "ux designer" beats "designer".
+function closest(v) {
+  const words = ' ' + plain(v).replace(/[^\p{L}\p{N}/]+/gu, ' ') + ' '; let best = null, size = 0;
+  for (const p of PRESETS) for (const n of names(p)) if (n.length > size && (words.includes(` ${n} `) || words.includes(` ${n}s `))) { best = p; size = n.length; }
+  return best;
+}
 function drawPresets() {
-  const list = own ? [own, ...PRESETS] : PRESETS;
+  const all = own ? [own, ...PRESETS] : PRESETS, found = unsent() ? all.filter(p => suits(p, $('job').value)) : [], list = found.length ? found : all;
   $('presets').replaceChildren(...list.map(p => { const b = el('button', { type: 'button', textContent: p === own ? `${p.title} (yours)` : p.title, onclick: () => { if (abort) abort.abort(); setJob(p === own ? p.input : p.title); say(''); show(p); setOpen(false); $('open').focus({ preventScroll: true }); } }); b.setAttribute('aria-pressed', p === data); return b; }));
 }
 // The field opens a small panel with the hint and the ready-made maps. It stays open while there is unsent text.
 const current = () => data === own ? own.input : data.title, unsent = () => $('job').value.trim() !== current().trim();
-function setOpen(on) { $('ask').classList.toggle('open', on); $('open').setAttribute('aria-expanded', on); $('panel').inert = !on; }
+function setOpen(on) { if (on) drawPresets(); $('ask').classList.toggle('open', on); $('open').setAttribute('aria-expanded', on); $('panel').inert = !on; }
 $('job').addEventListener('focus', () => { if (!abort) setOpen(true); });
 $('open').onclick = () => { setOpen(true); $('job').focus(); $('job').select(); };
 for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => {
@@ -343,7 +352,7 @@ function fit() {
   const j = $('job'), n = j.value.length; j.className = n > 110 ? 'long' : n > 34 ? 'mid' : '';
   j.style.height = 'auto'; j.style.height = j.scrollHeight + 2 + 'px';
 }
-$('job').addEventListener('input', fit);
+$('job').addEventListener('input', () => { fit(); drawPresets(); });
 $('job').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask').requestSubmit(); } });
 
 /* ---------- breakdown by Claude ---------- */
@@ -409,7 +418,7 @@ function partialTasks(s) {
   return out;
 }
 // Claude is only there when the page runs inside claude.ai. Asked for once at the start, because the answer can take a while.
-const PAGE = 'https://claude.ai/artifact/Y6BenYi7FRfuck9cV61hBZ', claudeAsk = Promise.resolve(window.claude?.use?.('sample')).catch(() => null);
+const claudeAsk = Promise.resolve(window.claude?.use?.('sample')).catch(() => null);
 const FAIL = {
   sampling_disabled: 'Claude is switched off for this account. The ready-made maps still work.',
   session_expired: 'You are signed out of Claude. Sign in, then press “Map my job” again.',
@@ -444,12 +453,13 @@ async function analyse(job) {
   } catch (e) {
     if (abort !== me) return;
     abort = null; loading(false); show(back); setOpen(unsent());
+    const near = e?.code === 'offline' && closest(job);
+    if (near) { setJob(near.title); show(near); setOpen(false); say(`Closest ready-made map to “${text(job, 60)}”.`); return; }
     const stopped = me.signal.aborted || e?.code === 'aborted';
     say(stopped ? 'Stopped. The previous map is back.'
-      : e?.code === 'offline' ? 'This copy of the page has no access to Claude, so it can only show the ready-made maps.'
+      : e?.code === 'offline' ? `We have not added ${job.length > 40 ? 'this job' : `“${job}”`} yet. Pick one of the ${PRESETS.length} jobs below.`
       : e?.code === 'unclear' ? `${e.message.replace(/^./, c => c.toUpperCase()).replace(/[.!?]*$/, '.')} Describe what you do in a normal week.`
       : FAIL[e?.code] || 'The answer came back incomplete. Try again, or describe the job more briefly.');
-    if (e?.code === 'offline') $('status').append(' ', el('a', { href: PAGE, target: '_blank', rel: 'noopener', textContent: 'Map your own job on claude.ai' }));
   }
 }
 $('ask').addEventListener('submit', e => {
